@@ -3,27 +3,29 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { adminApi } from "@/services/adminApi";
+import { BrandLogo } from "@/components/crm/BrandLogo";
+import { FormField } from "@/components/crm/FormField";
 
 export default function AdminForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [step, setStep] = useState<"request" | "reset">("request");
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleRequest(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setMessage(null);
+    setError("");
+    setMessage("");
     setLoading(true);
     try {
-      const res = await adminApi.forgotPassword(email);
-      setMessage(res.message);
+      const res = await adminApi.forgotPassword(email.trim());
+      setMessage(res.message || "Reset instructions sent.");
       setStep("reset");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send reset email.");
+      setError(err instanceof Error ? err.message : "Request failed.");
     } finally {
       setLoading(false);
     }
@@ -31,93 +33,101 @@ export default function AdminForgotPasswordPage() {
 
   async function handleReset(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setMessage(null);
+    setError("");
+    setMessage("");
     setLoading(true);
     try {
-      const res = await adminApi.resetPassword({ token, newPassword });
-      setMessage(res.message);
+      const res = await adminApi.resetPassword({ token: token.trim(), newPassword });
+      setMessage(res.message || "Password reset successful. You can now sign in.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reset password.");
+      setError(err instanceof Error ? err.message : "Reset failed.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5">
-        <div>
-          <h1 className="text-2xl font-bold">Reset Admin Password</h1>
-          <p className="text-sm text-zinc-400">
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#121827] p-7 shadow-2xl">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <BrandLogo subtitle="Admin CRM" />
+          <h1 className="mt-5 text-xl font-bold text-[#f8fafc]">Reset Password</h1>
+          <p className="mt-1 text-xs text-[#9aa4b7]">
             {step === "request"
-              ? "Enter your admin email to receive a reset token via Nodemailer."
-              : "Enter the reset token from your email and your new password."}
+              ? "Enter your admin email to receive a reset token"
+              : "Enter your reset token and new password"}
           </p>
         </div>
 
+        {error && (
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            {error}
+          </div>
+        )}
+        {message && (
+          <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+            {message}
+          </div>
+        )}
+
         {step === "request" ? (
           <form onSubmit={handleRequest} className="space-y-4">
-            <div>
-              <label className="block text-sm text-zinc-300 mb-1">Admin Email</label>
+            <FormField label="Admin Email" required>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"
+                placeholder="admin@vkpublications.com"
+                className="w-full rounded-xl border border-white/10 bg-[#080b13] px-3.5 py-2.5 text-sm text-[#f8fafc] focus:border-[#ff641c] focus:outline-none"
               />
-            </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            {message && <p className="text-sm text-emerald-400">{message}</p>}
+            </FormField>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-sm font-semibold disabled:opacity-50"
+              className="w-full rounded-xl bg-[#ff641c] py-2.5 text-sm font-semibold text-white hover:bg-[#ff8a26] disabled:opacity-50"
             >
-              {loading ? "Sending..." : "Send Reset Email"}
+              {loading ? "Sending..." : "Send Reset Token"}
             </button>
           </form>
         ) : (
           <form onSubmit={handleReset} className="space-y-4">
-            <div>
-              <label className="block text-sm text-zinc-300 mb-1">Reset Token</label>
+            <FormField label="Reset Token" required>
               <input
                 type="text"
                 required
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"
+                placeholder="Paste reset token"
+                className="w-full rounded-xl border border-white/10 bg-[#080b13] px-3.5 py-2.5 text-sm text-[#f8fafc] focus:border-[#ff641c] focus:outline-none"
               />
-            </div>
-            <div>
-              <label className="block text-sm text-zinc-300 mb-1">New Password</label>
+            </FormField>
+            <FormField label="New Password" required hint="Minimum 8 characters">
               <input
                 type="password"
                 required
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-white/10 bg-[#080b13] px-3.5 py-2.5 text-sm text-[#f8fafc] focus:border-[#ff641c] focus:outline-none"
               />
-            </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            {message && <p className="text-sm text-emerald-400">{message}</p>}
+            </FormField>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-sm font-semibold disabled:opacity-50"
+              className="w-full rounded-xl bg-[#ff641c] py-2.5 text-sm font-semibold text-white hover:bg-[#ff8a26] disabled:opacity-50"
             >
               {loading ? "Resetting..." : "Reset Password"}
             </button>
           </form>
         )}
 
-        <div className="text-xs text-zinc-400 pt-2 border-t border-zinc-800 text-center">
-          <Link href="/login" className="hover:text-zinc-200">
-            Back to Admin Login
+        <p className="mt-5 text-center text-xs text-[#9aa4b7]">
+          <Link href="/login" className="text-[#ff8a26] hover:underline">
+            Back to sign in
           </Link>
-        </div>
+        </p>
       </div>
     </main>
   );

@@ -4,22 +4,24 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adminApi } from "@/services/adminApi";
+import { BrandLogo } from "@/components/crm/BrandLogo";
+import { FormField } from "@/components/crm/FormField";
 
 export default function AdminRegisterPage() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
+    setError("");
     setLoading(true);
     try {
-      await adminApi.register({ fullName, email, password });
-      router.push("/");
+      await adminApi.register({ fullName: fullName.trim(), email: email.trim(), password });
+      router.replace("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed.");
     } finally {
@@ -28,63 +30,70 @@ export default function AdminRegisterPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5">
-        <div>
-          <h1 className="text-2xl font-bold">Admin Registration</h1>
-          <p className="text-sm text-zinc-400">Create a new Showtime admin account.</p>
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#121827] p-7 shadow-2xl">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <BrandLogo subtitle="Admin CRM" />
+          <h1 className="mt-5 text-xl font-bold text-[#f8fafc]">Create Admin Account</h1>
+          <p className="mt-1 text-xs text-[#9aa4b7]">Register an administrator for VK Publications</p>
         </div>
 
+        {error && (
+          <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            {error}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm text-zinc-300 mb-1">Full Name</label>
+          <FormField label="Full Name" required>
             <input
               type="text"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"
+              placeholder="VK Admin"
+              className="w-full rounded-xl border border-white/10 bg-[#080b13] px-3.5 py-2.5 text-sm text-[#f8fafc] placeholder:text-[#64748b] focus:border-[#ff641c] focus:outline-none"
             />
-          </div>
-          <div>
-            <label className="block text-sm text-zinc-300 mb-1">Email</label>
+          </FormField>
+
+          <FormField label="Email Address" required>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"
+              placeholder="admin@vkpublications.com"
+              className="w-full rounded-xl border border-white/10 bg-[#080b13] px-3.5 py-2.5 text-sm text-[#f8fafc] placeholder:text-[#64748b] focus:border-[#ff641c] focus:outline-none"
             />
-          </div>
-          <div>
-            <label className="block text-sm text-zinc-300 mb-1">Password (min 8 chars)</label>
+          </FormField>
+
+          <FormField label="Password" required hint="Minimum 8 characters">
             <input
               type="password"
               required
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 text-sm"
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-white/10 bg-[#080b13] px-3.5 py-2.5 text-sm text-[#f8fafc] placeholder:text-[#64748b] focus:border-[#ff641c] focus:outline-none"
             />
-          </div>
-
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          </FormField>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-sm font-semibold disabled:opacity-50"
+            className="w-full rounded-xl bg-[#ff641c] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#ff8a26] disabled:opacity-50"
           >
-            {loading ? "Creating..." : "Register Admin"}
+            {loading ? "Creating account..." : "Create Account"}
           </button>
-        </form>
 
-        <div className="text-xs text-zinc-400 pt-2 border-t border-zinc-800 text-center">
-          Already have an account?{" "}
-          <Link href="/login" className="text-zinc-200 hover:underline">
-            Sign in
-          </Link>
-        </div>
+          <p className="text-center text-xs text-[#9aa4b7]">
+            Already have an account?{" "}
+            <Link href="/login" className="text-[#ff8a26] hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </form>
       </div>
     </main>
   );

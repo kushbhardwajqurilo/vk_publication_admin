@@ -1,0 +1,40 @@
+:root {
+  color-scheme: dark;
+
+  /* Core VK Publications Brand Palette */
+  --bg: #080b13;
+  --panel: #121827;
+  --panel2: #192235;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  /* Text Hierarchy */
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --muted: #9aa4b7;
+  --muted-subtle: #64748b;
+
+  /* Brand Accents */
+  --orange: #ff641c;
+  --orange2: #ff8a26;
+  --orange-soft: rgba(255, 100, 28, 0.14);
+  --orange-border: rgba(255, 100, 28, 0.35);
+
+  /* Semantic Status */
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+
+  /* Radii & Shadows */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-panel: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 24px -4px rgba(255, 100, 28, 0.22);
+}

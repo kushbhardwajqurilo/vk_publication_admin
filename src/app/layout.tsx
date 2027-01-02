@@ -4,19 +4,21 @@ import "./globals.css";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"]
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap"
 });
 
 export const metadata: Metadata = {
-  title: "VK Publications — Admin Panel",
-  description: "Manage PDF uploads, sales analytics, and admin security"
+  title: "VK Publications — Admin CRM",
+  description: "Manage ebooks, sales analytics, and admin security for VK Publications"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
       <body
-        className={`${poppins.className} bg-zinc-950 text-zinc-100 antialiased`}
+        className={`${poppins.className} vk-shell-bg min-h-screen text-[#f8fafc] antialiased`}
         suppressHydrationWarning
       >
         {children}
